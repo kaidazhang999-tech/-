@@ -1,5 +1,5 @@
 const ReviewEngine=(()=>{
- const normalize=s=>String(s).normalize('NFKC').replace(/[\s\p{P}\p{Z}]/gu,'');
+ const normalize=s=>(typeof simplifyText==='function'?simplifyText(s):String(s)).normalize('NFKC').replace(/[\s\p{P}\p{Z}]/gu,'');
  const similarity=(a,b)=>{a=[...normalize(a)];b=[...normalize(b)];if(!a.length&&!b.length)return 1;if(!a.length||!b.length)return 0;let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next}return 1-row[b.length]/Math.max(a.length,b.length)};
  const differences=(a,b)=>{a=[...normalize(a)];b=[...normalize(b)];if((a.length+1)*(b.length+1)>4000000)return null;let d=Array.from({length:a.length+1},()=>new Uint32Array(b.length+1));for(let i=0;i<=a.length;i++)d[i][0]=i;for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));let out=[],i=a.length,j=b.length;while(i||j){if(i&&j&&d[i][j]===d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){out.push({typed:a[--i],expected:b[--j]})}else if(i&&d[i][j]===d[i-1][j]+1){out.push({typed:a[--i],expected:""})}else{out.push({typed:"",expected:b[--j]})}}return out.reverse()};
  const weight=r=>r?.weight===0?0:Math.max(.25,Math.min(12,r?.weight||1));

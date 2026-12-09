@@ -1,4 +1,4 @@
-const SHELL='shishi-shell-v16',DATA='shishi-data-v1';
+const SHELL='shishi-shell-v17',DATA='shishi-data-v1';
 const assets=['./','./index.html','./poems.js','./catalog.js','./classics.js','./review.js','./manifest.json','./icon.png'];
 const isData=url=>/^data\/\d+\.json$/.test(new URL(url).pathname.slice(new URL(self.registration.scope).pathname.length));
 self.addEventListener('install',e=>e.waitUntil((async()=>{let c=await caches.open(SHELL);await c.addAll(assets.map(a=>new Request(new URL(a,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
