@@ -1,5 +1,5 @@
-const SHELL='shishi-shell-v19',DATA='shishi-data-v1';
-const assets=['./','./index.html','./poems.js','./catalog.js','./classics.js','./review.js','./manifest.json','./icon.png'];
+const SHELL='shishi-shell-v20',DATA='shishi-data-v1';
+const assets=['./','./index.html','./poems.js','./catalog.js','./classics.js','./review.js','./reading.js','./manifest.json','./icon.png'];
 const isData=url=>/^data\/\d+\.json$/.test(new URL(url).pathname.slice(new URL(self.registration.scope).pathname.length));
 self.addEventListener('install',e=>e.waitUntil((async()=>{let c=await caches.open(SHELL);await c.addAll(assets.map(a=>new Request(new URL(a,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{let data=await caches.open(DATA);for(let k of await caches.keys()){if(k===SHELL||k===DATA||!k.startsWith('shishi-'))continue;let old=await caches.open(k);for(let req of await old.keys()){if(isData(req.url)&&!(await data.match(req))){let r=await old.match(req);if(r&&r.ok)await data.put(req,r)}}await caches.delete(k)}await self.clients.claim()})()));
